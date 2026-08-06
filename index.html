@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102A43">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bullpen Tracker">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>CCBC Bullpen Tracker</title>
+<style>
+:root{--navy:#102A43;--blue:#1F5A94;--gold:#D6A43B;--bg:#F3F6F9;--card:#fff;--ink:#172B4D;--muted:#627D98;--line:#D9E2EC;--green:#2D7D46;--red:#B42318}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--navy)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;box-shadow:0 2px 12px #0003}
+header .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-size:18px;margin:0}.sub{font-size:11px;color:#D9EAF7;margin-top:2px}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:5px 8px;background:#ffffff1c;border:1px solid #ffffff33;font-size:12px;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:#fff;border-top:1px solid var(--line);padding:6px 5px calc(6px + env(safe-area-inset-bottom))}
+nav button{border:0;background:#fff;color:var(--muted);padding:8px 2px;font-size:11px;font-weight:800;border-radius:9px}
+nav button.active{background:#D9EAF7;color:var(--navy)}
+main{max-width:760px;margin:auto;padding:12px}.screen{display:none}.screen.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 12px;color:var(--navy)}h3{font-size:14px;margin:14px 0 8px;color:var(--blue)}
+label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #BCCCDC;border-radius:10px;padding:11px}
+input[type=date]{padding:0;border:0;background:transparent}.date-wrap{width:100%;border:1px solid #BCCCDC;border-radius:10px;padding:10px;background:#fff}
+textarea{min-height:76px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:11px;padding:12px 13px;font:inherit;font-weight:850;background:var(--blue);color:#fff;min-height:46px}
+.btn.gold{background:var(--gold);color:#172B4D}.btn.secondary{background:#627D98}.btn.danger{background:var(--red)}.btn.good{background:var(--green)}.btn:disabled{opacity:.45}
+.notice{background:#FFF2CC;border-left:5px solid var(--gold);padding:10px 11px;border-radius:9px;font-size:13px}.muted{color:var(--muted);font-size:12px}.center{text-align:center}
+.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.choice{border:2px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);padding:10px 4px;min-height:52px;font-weight:850;font-size:13px}
+.choice.selected{background:#D9EAF7;border-color:var(--blue);color:var(--navy)}
+.zone-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:3px 2px 6px}
+.zone{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:360px;margin:auto;background:#D9E2EC;padding:5px;border-radius:12px}
+.zone button{aspect-ratio:1;border:1px solid #9FB3C8;background:#fff;border-radius:7px;font-size:12px;font-weight:800;color:#627D98}
+.zone button.in{background:#EEF7FC;border:2px solid var(--blue)}.zone button.selected{background:var(--gold)!important;border-color:#8C6D1F;color:#172B4D}.zone button.heat{color:#172B4D}
+.sticky-save{position:sticky;bottom:78px;z-index:20;padding-top:6px}.sticky-save .btn{width:100%;font-size:18px;box-shadow:0 5px 18px #102A4340}
+.status{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#E9F2F9;border-radius:10px;padding:10px;text-align:center}.metric .v{font-size:23px;font-weight:900;color:var(--navy)}.metric .l{font-size:11px;color:var(--muted);font-weight:800}
+.execution{padding:10px;border-radius:10px;text-align:center;font-weight:900;background:#EEF2F6}.execution.hit{background:#D9EAD3;color:#245B32}.execution.comp{background:#FFF2CC;color:#7F6000}.execution.miss{background:#F4CCCC;color:#8A1C1C}
+.pitch-row{display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.pitch-row:last-child{border-bottom:0}
+.dot{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#E9F2F9;font-weight:900}
+.bar-row{display:grid;grid-template-columns:95px 1fr 42px;gap:8px;align-items:center;margin:8px 0;font-size:12px}.track{height:10px;background:#E7EDF3;border-radius:999px;overflow:hidden}.fill{height:100%;background:var(--blue);border-radius:999px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}th{background:#E9F2F9;color:var(--navy)}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}.switch-row input{width:24px;height:24px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:100;background:#172B4D;color:#fff;border-radius:999px;padding:10px 15px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+.install{display:none}@media(display-mode:browser){.install{display:block}}@media(max-width:390px){.grid2{grid-template-columns:1fr}.choice-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>CCBC Bullpen Tracker</h1><div class="sub">Player-owned data • export CSV to staff</div></div><span class="badge" id="headerCount">0 pitches</span></div></header>
+<main>
+<section id="setup" class="screen active">
+  <div class="card">
+    <h2>Session setup</h2>
+    <div class="grid2">
+      <div><label>Pitcher name</label><input id="pitcher" autocomplete="name" placeholder="First Last"></div>
+      <div><label>Throws</label><select id="throws"><option>R</option><option>L</option></select></div>
+      <div><label>Date</label><div class="date-wrap"><input id="date" type="date"></div></div>
+      <div><label>Session type</label><select id="sessionType"></select></div>
+      <div><label>Mound / distance</label><select id="distance"><option>60'6&quot; mound</option><option>Short mound</option><option>Flat ground</option><option>Indoor portable mound</option><option>Other</option></select></div>
+      <div><label>Target pitch count</label><input id="targetCount" type="number" min="1" max="150" value="30"></div>
+      <div><label>Readiness (1–5)</label><select id="readiness"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div>
+      <div><label>Pre-session soreness (0–10)</label><input id="preSoreness" type="number" min="0" max="10" value="0"></div>
+      <div><label>Planned intent (%)</label><input id="intent" type="number" min="20" max="100" value="80"></div>
+      <div><label>Session focus</label><input id="focus" placeholder="Fastball command, slider shape..."></div>
+    </div>
+    <button class="btn good" id="startBtn" style="width:100%;margin-top:12px">Start / update session</button>
+  </div>
+  <div class="card install"><h2>Install on iPhone</h2><div class="notice">Open the hosted link in Safari, tap Share, then choose <strong>Add to Home Screen</strong>. Each player’s data stays on that phone until it is exported.</div></div>
+  <div class="card"><h2>Saved sessions on this phone</h2><div id="savedSessions" class="muted">No saved sessions yet.</div></div>
+</section>
+
+<section id="chart" class="screen">
+  <div class="card"><div class="status"><div class="metric"><div class="v" id="pitchCount">0</div><div class="l">Pitches</div></div><div class="metric"><div class="v" id="targetPct">—</div><div class="l">Target hit</div></div><div class="metric"><div class="v" id="compPct">—</div><div class="l">Competitive</div></div></div><div class="muted center" id="sessionLine" style="margin-top:8px">Set up a session first.</div></div>
+  <div class="card"><h2>1. Pitch</h2><div id="pitchButtons" class="choice-grid"></div><div style="margin-top:10px"><label>Phase</label><select id="phase"><option>Warm-up</option><option selected>Main</option><option>Finish</option><option>Recovery</option></select></div></div>
+  <div class="card"><h2>2. Velocity and feel</h2><div class="grid2"><div><label>Velocity (optional)</label><input id="velocity" inputmode="decimal" type="number" min="35" max="110" step="0.1" placeholder="88.4"></div><div><label>Pitch feel (optional)</label><select id="feel"><option value="">Not entered</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></div></div>
+  <div class="card"><h2>3. Intended target</h2><div class="zone-label"><span>Catcher's left</span><span>Catcher's view</span><span>Catcher's right</span></div><div id="targetZone" class="zone"></div></div>
+  <div class="card"><h2>4. Actual location</h2><div class="zone-label"><span>Catcher's left</span><span>Catcher's view</span><span>Catcher's right</span></div><div id="actualZone" class="zone"></div><div id="executionBox" class="execution" style="margin-top:10px">Choose target and actual location</div></div>
+  <div class="card"><label>Pitch note (optional)</label><input id="pitchNote" placeholder="Cut it, yanked, best CH of session..."><div class="switch-row"><div><strong>Keep pitch and target</strong><div class="muted">Useful when repeating the same pitch and location.</div></div><input id="keepSetup" type="checkbox" checked></div></div>
+  <div class="sticky-save"><button class="btn gold" id="savePitchBtn">Save pitch</button></div>
+  <div class="card"><div class="grid2"><button class="btn secondary" id="undoBtn">Undo last pitch</button><button class="btn secondary" id="finishBtn">Finish session</button></div><h3>Recent pitches</h3><div id="recentPitches" class="muted">No pitches yet.</div></div>
+</section>
+
+<section id="summary" class="screen">
+  <div class="card"><h2>Session summary</h2><div class="grid2"><div><label>Session</label><select id="summarySession"></select></div><div><label>Pitch filter</label><select id="summaryPitch"><option>All</option></select></div></div></div>
+  <div class="card"><div id="summaryMetrics" class="status"></div></div>
+  <div class="card"><h2>Pitch mix</h2><div id="usageBars"></div></div>
+  <div class="card"><h2>Actual-location heat map</h2><div class="zone-label"><span>Catcher's left</span><span>Catcher's view</span><span>Catcher's right</span></div><div id="actualHeat" class="zone"></div></div>
+  <div class="card"><h2>Target heat map</h2><div class="zone-label"><span>Catcher's left</span><span>Catcher's view</span><span>Catcher's right</span></div><div id="targetHeat" class="zone"></div></div>
+  <div class="card"><h2>Pitch breakdown</h2><div class="table-wrap"><table><thead><tr><th>Pitch</th><th>#</th><th>Usage</th><th>Avg</th><th>Max</th><th>Target</th><th>Comp.</th><th>Zone</th><th>Feel</th></tr></thead><tbody id="breakdownBody"></tbody></table></div></div>
+</section>
+
+<section id="export" class="screen">
+  <div class="card"><h2>Finish and send</h2><div class="grid2"><div><label>Post-session RPE (1–10)</label><input id="postRpe" type="number" min="1" max="10" value="6"></div><div><label>Post-session soreness (0–10)</label><input id="postSoreness" type="number" min="0" max="10" value="0"></div></div><label style="margin-top:10px">Session notes</label><textarea id="sessionNotes" placeholder="What felt good? What needs work?"></textarea><button class="btn good" id="saveFinishBtn" style="width:100%;margin-top:10px">Save finish details</button></div>
+  <div class="card"><h2>Export current session</h2><div class="grid2"><button class="btn gold" id="shareCsvBtn">Share CSV</button><button class="btn" id="downloadCsvBtn">Download CSV</button><button class="btn secondary" id="downloadSummaryBtn">Download summary</button><button class="btn secondary" id="backupBtn">Backup all data</button></div><div class="notice" style="margin-top:12px">Send the CSV through Discord, email, AirDrop, or the team’s approved file-sharing method.</div></div>
+  <div class="card"><h2>Restore or clear</h2><label>Restore a JSON backup</label><input id="restoreFile" type="file" accept=".json"><button class="btn danger" id="deleteSessionBtn" style="width:100%;margin-top:12px">Delete selected session</button><button class="btn danger" id="resetAllBtn" style="width:100%;margin-top:10px">Delete all app data</button></div>
+</section>
+</main>
+<nav><button class="active" data-screen="setup">SETUP</button><button data-screen="chart">CHART</button><button data-screen="summary">SUMMARY</button><button data-screen="export">EXPORT</button></nav>
+<div id="toast" class="toast" aria-live="polite"></div>
+
+<script>
+"use strict";
+const PITCH_TYPES=["Four-Seam","Sinker/Two-Seam","Cutter","Slider","Curveball","Changeup","Splitter","Other"];
+const SESSION_TYPES=["Bullpen","Pitch Design","Flat Ground","Live AB","Recovery Throw","Return-to-Throw"];
+const STORE="ccbcBullpenPwaV1";
+let db=loadDb(),currentSessionId=db.currentSessionId||"",selectedPitch="",target=null,actual=null;
+const $=id=>document.getElementById(id);
+function loadDb(){try{return JSON.parse(localStorage.getItem(STORE))||{sessions:[],pitches:[],currentSessionId:""}}catch(e){return{sessions:[],pitches:[],currentSessionId:""}}}
+function saveDb(){db.currentSessionId=currentSessionId;localStorage.setItem(STORE,JSON.stringify(db))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function slug(s){return String(s||"pitcher").trim().replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()}
+function today(){return new Date().toISOString().slice(0,10)}
+function currentSession(){return db.sessions.find(s=>s.id===currentSessionId)}
+function sessionPitches(id=currentSessionId){return db.pitches.filter(p=>p.sessionId===id)}
+function pct(n,d){return d?`${(100*n/d).toFixed(1)}%`:"—"}
+function average(vals){const x=vals.map(Number).filter(Number.isFinite);return x.length?x.reduce((a,b)=>a+b,0)/x.length:null}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
+function showScreen(id){document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.screen===id));if(id==="summary")renderSummary();if(id==="export")loadFinishFields();window.scrollTo({top:0,behavior:"smooth"})}
+function buildLists(){$("sessionType").innerHTML=SESSION_TYPES.map(x=>`<option>${x}</option>`).join("");$("pitchButtons").innerHTML=PITCH_TYPES.map(x=>`<button type="button" class="choice" data-pitch="${esc(x)}">${esc(x)}</button>`).join("");$("summaryPitch").innerHTML='<option>All</option>'+PITCH_TYPES.map(x=>`<option>${esc(x)}</option>`).join("");document.querySelectorAll("[data-pitch]").forEach(b=>b.addEventListener("click",()=>{selectedPitch=b.dataset.pitch;renderPitchButtons()}))}
+function buildZone(id,handler){const el=$(id);el.innerHTML="";for(let y=2;y>=-2;y--)for(let x=-2;x<=2;x++){const b=document.createElement("button");b.type="button";b.dataset.x=x;b.dataset.y=y;if(Math.abs(x)<=1&&Math.abs(y)<=1)b.classList.add("in");b.textContent=Math.abs(x)<=1&&Math.abs(y)<=1?`${3-y},${x+2}`:"";b.addEventListener("click",()=>handler({x,y,label:locationLabel(x,y)}));el.appendChild(b)}}
+function locationLabel(x,y){const v=y===2?"High chase":y===1?"High":y===0?"Middle":y===-1?"Low":"Low chase";const h=x===-2?"Far left":x===-1?"Left":x===0?"Center":x===1?"Right":"Far right";return `${v} / ${h} (catcher's view)`}
+function selectZone(id,loc){document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.toggle("selected",loc&&+b.dataset.x===loc.x&&+b.dataset.y===loc.y))}
+function setTarget(loc){target=loc;selectZone("targetZone",target);renderExecution()}
+function setActual(loc){actual=loc;selectZone("actualZone",actual);renderExecution()}
+function execution(){if(!target||!actual)return null;const dist=Math.max(Math.abs(target.x-actual.x),Math.abs(target.y-actual.y));return{distance:dist,targetHit:dist===0,competitive:dist<=1,grade:dist===0?"Target Hit":dist<=1?"Competitive Miss":"Noncompetitive Miss"}}
+function renderExecution(){const e=execution(),box=$("executionBox");box.className="execution";if(!e){box.textContent="Choose target and actual location";return}box.textContent=`${e.grade} • ${e.distance} grid cell${e.distance===1?"":"s"} from target`;box.classList.add(e.targetHit?"hit":e.competitive?"comp":"miss")}
+function renderPitchButtons(){document.querySelectorAll("[data-pitch]").forEach(b=>b.classList.toggle("selected",b.dataset.pitch===selectedPitch))}
+function startSession(){const name=$("pitcher").value.trim();if(!name){alert("Enter your name.");return}const existing=currentSession();const base={pitcher:name,throws:$("throws").value,date:$("date").value||today(),sessionType:$("sessionType").value,distance:$("distance").value,targetCount:+$("targetCount").value||30,readiness:+$("readiness").value||"",preSoreness:+$("preSoreness").value||0,intent:+$("intent").value||"",focus:$("focus").value.trim()};if(existing){Object.assign(existing,base);toast("Session updated")}else{const id=`${base.date}_${slug(name)}_${Date.now().toString(36).slice(-5)}`;db.sessions.push({...base,id,createdAt:new Date().toISOString(),postRpe:"",postSoreness:"",sessionNotes:""});currentSessionId=id;toast("Session started")}saveDb();renderAll();showScreen("chart")}
+function savePitch(){const s=currentSession();if(!s){alert("Start a session first.");showScreen("setup");return}if(!selectedPitch){alert("Select a pitch type.");return}if(!target||!actual){alert("Choose both intended target and actual location.");return}const e=execution(),arr=sessionPitches();db.pitches.push({date:s.date,sessionId:s.id,pitcher:s.pitcher,throws:s.throws,sessionType:s.sessionType,distance:s.distance,focus:s.focus,readiness:s.readiness,preSoreness:s.preSoreness,intent:s.intent,targetCount:s.targetCount,postRpe:s.postRpe||"",postSoreness:s.postSoreness||"",sessionNotes:s.sessionNotes||"",pitchNumber:arr.length+1,phase:$("phase").value,pitchType:selectedPitch,velocity:$("velocity").value?+$("velocity").value:"",targetX:target.x,targetY:target.y,targetLabel:target.label,actualX:actual.x,actualY:actual.y,actualLabel:actual.label,inZone:Math.abs(actual.x)<=1&&Math.abs(actual.y)<=1,targetHit:e.targetHit,competitive:e.competitive,missDistance:e.distance,executionGrade:e.grade,feel:$("feel").value?+$("feel").value:"",pitchNote:$("pitchNote").value.trim(),timestamp:new Date().toISOString()});if(!$("keepSetup").checked){selectedPitch="";target=null;selectZone("targetZone",null);renderPitchButtons()}actual=null;selectZone("actualZone",null);$("velocity").value="";$("feel").value="";$("pitchNote").value="";renderExecution();saveDb();renderAll();toast("Pitch saved")}
+function undo(){const arr=sessionPitches();if(!arr.length)return;const last=arr[arr.length-1];db.pitches=db.pitches.filter(p=>p!==last);saveDb();renderAll();toast("Last pitch removed")}
+function saveFinish(){const s=currentSession();if(!s){alert("No session selected.");return}s.postRpe=+$("postRpe").value||"";s.postSoreness=+$("postSoreness").value||0;s.sessionNotes=$("sessionNotes").value.trim();db.pitches.filter(p=>p.sessionId===s.id).forEach(p=>{p.postRpe=s.postRpe;p.postSoreness=s.postSoreness;p.sessionNotes=s.sessionNotes});saveDb();renderAll();toast("Finish details saved")}
+function loadFinishFields(){const s=currentSession();if(!s)return;$("postRpe").value=s.postRpe||6;$("postSoreness").value=s.postSoreness||0;$("sessionNotes").value=s.sessionNotes||""}
+function renderHeader(){const n=sessionPitches().length;$("headerCount").textContent=`${n} pitch${n===1?"":"es"}`;const s=currentSession();$("sessionLine").textContent=s?`${s.pitcher} • ${s.sessionType} • ${s.date} • goal ${s.targetCount}`:"Set up a session first."}
+function renderChartStats(){const arr=sessionPitches(),hits=arr.filter(p=>p.targetHit).length,comp=arr.filter(p=>p.competitive).length;$("pitchCount").textContent=arr.length;$("targetPct").textContent=pct(hits,arr.length);$("compPct").textContent=pct(comp,arr.length);$("recentPitches").innerHTML=arr.length?arr.slice(-8).reverse().map(p=>`<div class="pitch-row"><div class="dot">${p.pitchNumber}</div><div><strong>${esc(p.pitchType)}</strong><div class="muted">${esc(p.executionGrade)} • ${esc(p.actualLabel)}</div></div><div><strong>${p.velocity||"—"}</strong><div class="muted">mph</div></div></div>`).join(""):"No pitches yet."}
+function renderSavedSessions(){const sessions=db.sessions.slice().sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));$("savedSessions").innerHTML=sessions.length?sessions.map(s=>{const n=sessionPitches(s.id).length;return `<button type="button" class="choice" style="width:100%;margin-bottom:8px;text-align:left" data-session="${esc(s.id)}"><strong>${esc(s.pitcher)} — ${esc(s.date)}</strong><br><span class="muted">${esc(s.sessionType)} • ${n} pitches</span></button>`}).join(""):"No saved sessions yet.";document.querySelectorAll("[data-session]").forEach(b=>b.addEventListener("click",()=>{currentSessionId=b.dataset.session;loadSessionForm();saveDb();renderAll();showScreen("chart")}))}
+function loadSessionForm(){const s=currentSession();if(!s)return;$("pitcher").value=s.pitcher;$("throws").value=s.throws;$("date").value=s.date;$("sessionType").value=s.sessionType;$("distance").value=s.distance;$("targetCount").value=s.targetCount;$("readiness").value=s.readiness;$("preSoreness").value=s.preSoreness;$("intent").value=s.intent;$("focus").value=s.focus||""}
+function updateSummaryList(){const cur=$("summarySession").value||currentSessionId;$("summarySession").innerHTML=db.sessions.slice().sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||"")).map(s=>`<option value="${esc(s.id)}">${esc(s.date)} — ${esc(s.pitcher)} — ${esc(s.sessionType)}</option>`).join("");if(db.sessions.some(s=>s.id===cur))$("summarySession").value=cur}
+function filteredSummary(){const id=$("summarySession").value||currentSessionId,pt=$("summaryPitch").value;return db.pitches.filter(p=>p.sessionId===id&&(pt==="All"||p.pitchType===pt))}
+function pitchRows(arr){return PITCH_TYPES.map(name=>{const x=arr.filter(p=>p.pitchType===name),vel=x.map(p=>p.velocity).filter(v=>v!==""),feel=x.map(p=>p.feel).filter(v=>v!=="");return{name,n:x.length,usage:pct(x.length,arr.length),avg:average(vel),max:vel.length?Math.max(...vel):null,target:pct(x.filter(p=>p.targetHit).length,x.length),comp:pct(x.filter(p=>p.competitive).length,x.length),zone:pct(x.filter(p=>p.inZone).length,x.length),feel:average(feel)}}).filter(r=>r.n)}
+function renderHeat(id,arr,xKey,yKey){const counts=Array.from({length:5},()=>Array(5).fill(0));arr.forEach(p=>{const x=+p[xKey],y=+p[yKey];if(x>=-2&&x<=2&&y>=-2&&y<=2)counts[2-y][x+2]++});const max=Math.max(...counts.flat(),1),el=$(id);el.innerHTML="";for(let r=0;r<5;r++)for(let c=0;c<5;c++){const b=document.createElement("button"),v=counts[r][c],ratio=v/max;b.type="button";b.disabled=true;b.classList.add("heat");if(r>=1&&r<=3&&c>=1&&c<=3)b.classList.add("in");b.style.background=`rgba(214,164,59,${0.08+ratio*.78})`;b.textContent=v;el.appendChild(b)}}
+function renderSummary(){updateSummaryList();const arr=filteredSummary(),rows=pitchRows(arr),vel=arr.map(p=>p.velocity).filter(v=>v!==""),feel=arr.map(p=>p.feel).filter(v=>v!=="");$("summaryMetrics").innerHTML=[["Pitches",arr.length],["Target",pct(arr.filter(p=>p.targetHit).length,arr.length)],["Competitive",pct(arr.filter(p=>p.competitive).length,arr.length)],["Zone",pct(arr.filter(p=>p.inZone).length,arr.length)],["Avg velo",average(vel)?.toFixed(1)||"—"],["Avg feel",average(feel)?.toFixed(1)||"—"]].map(([l,v])=>`<div class="metric"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");const maxN=Math.max(...rows.map(r=>r.n),1);$("usageBars").innerHTML=rows.length?rows.map(r=>`<div class="bar-row"><strong>${esc(r.name)}</strong><div class="track"><div class="fill" style="width:${100*r.n/maxN}%"></div></div><span>${r.n}</span></div>`).join(""):"No pitches.";renderHeat("actualHeat",arr,"actualX","actualY");renderHeat("targetHeat",arr,"targetX","targetY");$("breakdownBody").innerHTML=rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.n}</td><td>${r.usage}</td><td>${r.avg?.toFixed(1)||"—"}</td><td>${r.max?.toFixed(1)||"—"}</td><td>${r.target}</td><td>${r.comp}</td><td>${r.zone}</td><td>${r.feel?.toFixed(1)||"—"}</td></tr>`).join("")}
+const CSV_HEADERS=["Date","Session ID","Pitcher","Throwing Hand","Session Type","Mound/Distance","Session Focus","Pre Readiness","Pre Soreness","Planned Intent %","Target Pitch Count","Post RPE","Post Soreness","Session Notes","Pitch Number","Phase","Pitch Type","Velocity","Target X","Target Y","Target Label","Actual X","Actual Y","Actual Label","In Zone","Target Hit","Competitive","Miss Distance","Execution Grade","Feel","Pitch Note","Timestamp"];
+function csvEscape(v){const s=typeof v==="boolean"?(v?"TRUE":"FALSE"):String(v??"");return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s}
+function csvRows(id=currentSessionId){return db.pitches.filter(p=>p.sessionId===id).map(p=>[p.date,p.sessionId,p.pitcher,p.throws,p.sessionType,p.distance,p.focus,p.readiness,p.preSoreness,p.intent,p.targetCount,p.postRpe,p.postSoreness,p.sessionNotes,p.pitchNumber,p.phase,p.pitchType,p.velocity,p.targetX,p.targetY,p.targetLabel,p.actualX,p.actualY,p.actualLabel,p.inZone,p.targetHit,p.competitive,p.missDistance,p.executionGrade,p.feel,p.pitchNote,p.timestamp])}
+function csvText(){return[CSV_HEADERS,...csvRows()].map(r=>r.map(csvEscape).join(",")).join("\n")}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function csvName(){const s=currentSession();return s?`${s.date}_${slug(s.pitcher)}_${slug(s.sessionType)}_bullpen.csv`:"bullpen.csv"}
+async function shareCsv(){const s=currentSession(),rows=csvRows();if(!s||!rows.length){alert("There are no pitches to export.");return}const file=new File([csvText()],csvName(),{type:"text/csv"});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({title:"Bullpen CSV",text:`${s.pitcher} — ${s.date}`,files:[file]});return}catch(e){if(e.name==="AbortError")return}}download(csvName(),csvText(),"text/csv")}
+function downloadCsv(){if(!csvRows().length){alert("There are no pitches to export.");return}download(csvName(),csvText(),"text/csv")}
+function downloadSummary(){const s=currentSession(),arr=sessionPitches();if(!s||!arr.length){alert("There are no pitches to summarize.");return}const rows=pitchRows(arr),vel=arr.map(p=>p.velocity).filter(v=>v!=="");let txt=`BULLPEN SUMMARY — ${s.pitcher}\n${s.date} | ${s.sessionType} | ${s.distance}\nFocus: ${s.focus||"—"}\nPitches: ${arr.length}/${s.targetCount} | Target hit: ${pct(arr.filter(p=>p.targetHit).length,arr.length)} | Competitive: ${pct(arr.filter(p=>p.competitive).length,arr.length)} | Zone: ${pct(arr.filter(p=>p.inZone).length,arr.length)} | Avg velo: ${average(vel)?.toFixed(1)||"—"}\n\n`;txt+=rows.map(r=>`${r.name}: ${r.n} (${r.usage}), avg ${r.avg?.toFixed(1)||"—"}, max ${r.max?.toFixed(1)||"—"}, target ${r.target}, competitive ${r.comp}`).join("\n");txt+=`\n\nReadiness: ${s.readiness}/5 | Pre soreness: ${s.preSoreness}/10 | Post soreness: ${s.postSoreness||"—"}/10 | RPE: ${s.postRpe||"—"}/10\nNotes: ${s.sessionNotes||"—"}`;download(`${s.date}_${slug(s.pitcher)}_bullpen_summary.txt`,txt,"text/plain")}
+function backup(){download(`CCBC_Bullpen_Backup_${today()}.json`,JSON.stringify(db,null,2),"application/json")}
+function restore(file){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.sessions||!x.pitches)throw new Error();db=x;currentSessionId=db.currentSessionId||db.sessions[0]?.id||"";saveDb();loadSessionForm();renderAll();toast("Backup restored")}catch(e){alert("That backup could not be read.")}};r.readAsText(file)}
+function deleteSession(){const s=currentSession();if(!s)return;if(!confirm(`Delete ${s.pitcher}'s ${s.date} session and all its pitches?`))return;db.sessions=db.sessions.filter(x=>x.id!==s.id);db.pitches=db.pitches.filter(x=>x.sessionId!==s.id);currentSessionId=db.sessions[0]?.id||"";saveDb();loadSessionForm();renderAll();showScreen("setup")}
+function resetAll(){if(prompt("Type DELETE ALL to erase every saved session on this phone.")!=="DELETE ALL")return;localStorage.removeItem(STORE);db={sessions:[],pitches:[],currentSessionId:""};currentSessionId="";location.reload()}
+function renderAll(){renderHeader();renderChartStats();renderSavedSessions();renderSummary()}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.screen)));
+$("startBtn").addEventListener("click",startSession);$("savePitchBtn").addEventListener("click",savePitch);$("undoBtn").addEventListener("click",undo);$("finishBtn").addEventListener("click",()=>showScreen("export"));$("saveFinishBtn").addEventListener("click",saveFinish);$("shareCsvBtn").addEventListener("click",shareCsv);$("downloadCsvBtn").addEventListener("click",downloadCsv);$("downloadSummaryBtn").addEventListener("click",downloadSummary);$("backupBtn").addEventListener("click",backup);$("restoreFile").addEventListener("change",e=>{if(e.target.files[0])restore(e.target.files[0])});$("deleteSessionBtn").addEventListener("click",deleteSession);$("resetAllBtn").addEventListener("click",resetAll);$("summarySession").addEventListener("change",renderSummary);$("summaryPitch").addEventListener("change",renderSummary);
+function init(){buildLists();buildZone("targetZone",setTarget);buildZone("actualZone",setActual);$("date").value=today();if(currentSessionId){loadSessionForm()}renderAll();if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{})}
+init();
+</script>
+</body>
+</html>
